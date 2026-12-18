@@ -40,13 +40,14 @@ export function SetupAdminPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ivory px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl border border-nude bg-warmwhite p-7 shadow-soft sm:p-8">
-        <div className="mb-6">
-          <BrandMark />
+    <div className="flex min-h-screen items-center justify-center bg-ivory px-4 py-8">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-stonegray bg-warmwhite shadow-soft">
+        <div className="border-b border-crimson-500/40 bg-obsidian px-6 py-5 text-ivory">
+          <BrandMark theme="dark" />
         </div>
 
-        <div className="mb-6 rounded-2xl bg-beige/70 p-4">
+        <div className="p-6 sm:p-8">
+          <div className="mb-6 rounded-2xl border border-stonegray bg-ivory p-4">
           <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-espresso">
             <ShieldCheck className="h-4 w-4 text-dustyrose-500" />
             <span>Configuración inicial segura</span>
@@ -130,6 +131,7 @@ export function SetupAdminPage() {
             {submitting ? 'Creando cuenta...' : 'Crear cuenta y continuar'}
           </button>
         </form>
+        </div>
       </div>
     </div>
   );

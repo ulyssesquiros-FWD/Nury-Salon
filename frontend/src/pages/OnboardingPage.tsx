@@ -75,18 +75,19 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ivory px-4 py-10">
-      <div className="w-full max-w-xl rounded-3xl border border-nude bg-warmwhite p-7 shadow-soft sm:p-8">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <BrandMark />
-          <span className="rounded-full bg-champagne-100 px-3 py-1 text-xs font-semibold text-champagne-600">
+    <div className="flex min-h-screen items-center justify-center bg-ivory px-4 py-8">
+      <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-stonegray bg-warmwhite shadow-soft">
+        <div className="flex items-center justify-between gap-4 border-b border-crimson-500/40 bg-obsidian px-6 py-5 text-ivory">
+          <BrandMark theme="dark" />
+          <span className="rounded-full bg-crimson-500/20 px-3 py-1 text-xs font-semibold text-crimson-400 ring-1 ring-crimson-500/40">
             Moneda: CRC (₡)
           </span>
         </div>
 
-        <h1 className="font-serif-brand mb-1 text-2xl font-semibold text-espresso">
-          Personaliza tu salón
-        </h1>
+        <div className="p-6 sm:p-8">
+          <h1 className="font-serif-brand mb-1 text-2xl font-semibold text-charcoal">
+            Personaliza tu salón
+          </h1>
         <p className="mb-6 text-sm text-taupe">
           Completa solo los datos que tengas a mano hoy. Podrás cambiarlos en cualquier momento desde
           Ajustes.
@@ -212,6 +213,7 @@ export function OnboardingPage() {
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );
