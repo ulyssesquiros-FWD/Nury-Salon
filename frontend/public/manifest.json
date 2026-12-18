@@ -1,0 +1,26 @@
+{
+  "name": "Nury's Salon — Gestión Inteligente",
+  "short_name": "Nury's Salon",
+  "description": "Administración cotidiana, agenda, finanzas y asistente de voz Nury AI para Nury's Salon.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "es-CR",
+  "theme_color": "#101010",
+  "background_color": "#080808",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
