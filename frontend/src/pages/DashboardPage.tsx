@@ -154,10 +154,10 @@ export function DashboardPage() {
       )}
 
       {/* Tarjeta elegante de Nury AI (carga asíncrona sin bloquear el Dashboard) */}
-      <section className="rounded-3xl border border-champagne-400/50 bg-warmwhite p-5 shadow-soft sm:p-6">
+      <section className="rounded-3xl border border-charcoal/15 bg-warmwhite p-5 shadow-soft sm:p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-champagne-100 text-champagne-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-obsidian text-crimson-400">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>

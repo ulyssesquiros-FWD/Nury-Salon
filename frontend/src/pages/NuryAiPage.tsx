@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Sparkles, Send, Calendar, Info } from 'lucide-react';
 import api, { getApiErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { VoiceAssistant } from '../components/voice/VoiceAssistant';
 
 interface ChatMessage {
   id: string;
@@ -127,13 +128,16 @@ export function NuryAiPage() {
       </div>
 
       {tomorrowBrief && (
-        <div className="rounded-2xl border border-champagne-400/50 bg-champagne-100/40 px-4 py-3 text-sm text-espresso">
-          <p className="mb-0.5 text-xs font-semibold uppercase tracking-wider text-champagne-600">
+        <div className="rounded-2xl border border-crimson-500/30 bg-crimson-50 px-4 py-3 text-sm text-charcoal">
+          <p className="mb-0.5 text-xs font-semibold uppercase tracking-wider text-crimson-600">
             Agenda de mañana
           </p>
           <p>{tomorrowBrief}</p>
         </div>
       )}
+
+      {/* Asistente de voz bidireccional Nury AI */}
+      <VoiceAssistant embedded />
 
       {/* Preguntas de ejemplo */}
       <div className="rounded-2xl border border-nude bg-warmwhite p-4 shadow-soft">
