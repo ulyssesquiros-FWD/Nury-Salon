@@ -316,7 +316,7 @@ async function findMatchingClients(transcript, selectedClientId = null) {
   const norm = normalizeText(transcript);
   const clients = await Client.findAll({
     where: { isActive: true },
-    attributes: ['id', 'fullName', 'phone', 'email', 'notes'],
+    attributes: ['id', 'fullName', 'phone'],
     order: [['fullName', 'ASC']],
   });
 

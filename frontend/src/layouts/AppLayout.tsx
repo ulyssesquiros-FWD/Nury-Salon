@@ -142,7 +142,7 @@ export function AppLayout() {
       </aside>
 
       {/* Contenido principal */}
-      <div className="flex min-w-0 flex-1 flex-col pb-24 md:pb-10">
+      <div className="flex min-w-0 flex-1 flex-col pb-28 md:pb-24">
         {/* Encabezado móvil Black & Red */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-crimson-500/35 bg-charcoal px-4 py-3 text-ivory md:hidden">
           <BrandMark businessName={salonName} theme="dark" />

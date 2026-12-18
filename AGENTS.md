@@ -22,7 +22,13 @@ Este documento define las reglas obligatorias para cualquier agente o desarrolla
 - Validación estricta de entradas con `zod` en todas las rutas.
 - Nunca exponer secretos ni `.env` en el repositorio o en el frontend.
 
-## 4. Gobernanza de Nury AI
+## 4. Gobernanza de Nury AI y Canal de Voz
 - `AIService` está desacoplado del proveedor (`DeepSeekProvider` OpenAI-compatible con `DEEPSEEK_MODEL=deepseek-flash` + `AIFallbackService` determinístico local).
 - Nury AI consulta únicamente datos reales mediante una lista blanca de 11 herramientas de solo lectura (`ai-tools.service.js`), aplicando minimización de PII (sin teléfonos, correos ni notas confidenciales hacia el proveedor externo).
-- Nury AI **no puede** marcar pagos como realizados, eliminar registros, cancelar citas, cambiar precios ni enviar mensajes externos sin confirmación humana explícita.
+- Nury AI y **Nury AI Voz** **no pueden** marcar pagos como realizados, eliminar registros, cancelar citas, cambiar precios ni enviar mensajes externos sin confirmación humana explícita (`POST /api/v1/voice/confirm` con `actionToken` único tras revisar tarjeta de resumen).
+- La captura de voz es iniciada únicamente por la usuaria (`continuous = false`), sin grabación continua ni almacenamiento en disco de audio (`ephemeral_memory_only`).
+
+## 5. Identidad Visual, Mobile-First y GitHub
+- Paleta oficial **Black, Ivory & Red Beauty**: `#101010`, `#080808`, `#F5F1EC`, `#FFFFFF`, `#A92732`, `#791C26`, `#77716D`, `#E8E2DC`, con el logotipo oficial en `frontend/src/assets/brand/`.
+- Diseño prioritario para móvil (`390x844`) y PWA sin almacenar datos financieros en caché offline.
+- Control de versiones oficial en GitHub (`main`, `develop`, `feature/*`) validado por `.github/workflows/ci.yml` sin `.env`, respaldos, dumps SQL ni comprobantes privados.

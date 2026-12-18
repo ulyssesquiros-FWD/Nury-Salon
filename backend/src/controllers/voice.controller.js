@@ -1,6 +1,6 @@
 const { VoiceService } = require('../services/voice/voice.service');
 const { VoiceSTTProvider } = require('../services/voice/voice-stt.provider');
-const aiService = require('../services/ai/ai.service');
+const { aiService } = require('../services/ai/ai.service');
 
 const sttProvider = new VoiceSTTProvider();
 const voiceService = new VoiceService({ aiService });

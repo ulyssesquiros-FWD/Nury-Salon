@@ -7,7 +7,7 @@ const {
   ServiceTransaction,
 } = require('../../models');
 const { AppError } = require('../../middleware/error.middleware');
-const aiService = require('../ai/ai.service');
+const { aiService } = require('../ai/ai.service');
 const aiTools = require('../ai/ai-tools.service');
 const clientService = require('../client.service');
 const appointmentService = require('../appointment.service');
@@ -640,7 +640,7 @@ class VoiceService {
         .map((i) => `${i.client} (${formatCRC(i.balanceDue)})`)
         .join(', ');
       const msg = `Tienes ${res.count} cuenta(s) pendiente(s) por un total de ${formatCRC(
-        res.totalPendingBalance
+        res.totalPending
       )}. Entre ellas: ${top}.`;
       return { status: 'answered', intent, provider: 'voice_rules', spokenText: msg, displayText: msg, data: res };
     }
@@ -649,12 +649,12 @@ class VoiceService {
       const res = await aiTools.executeTool('get_expense_summary', { period: 'month' });
       const msg =
         intent === 'query_pending_expenses'
-          ? `Este mes registras ${formatCRC(res.pendingSupplierBalance)} pendientes con proveedores de un total de ${formatCRC(
-              res.totalExpensesRegistered
+          ? `Este mes registras ${formatCRC(res.supplierObligations)} pendientes con proveedores de un total de ${formatCRC(
+              res.expensesRegistered
             )} en gastos.`
-          : `Este mes llevas ${formatCRC(res.totalExpensesRegistered)} en gastos registrados, de los cuales ${formatCRC(
-              res.totalExpensesPaid
-            )} ya están pagados y ${formatCRC(res.pendingSupplierBalance)} pendientes.`;
+          : `Este mes llevas ${formatCRC(res.expensesRegistered)} en gastos registrados, de los cuales ${formatCRC(
+              res.expensesPaid
+            )} ya están pagados y ${formatCRC(res.supplierObligations)} pendientes.`;
       return { status: 'answered', intent, provider: 'voice_rules', spokenText: msg, displayText: msg, data: res };
     }
 
@@ -664,11 +664,15 @@ class VoiceService {
         : normalizeText(transcript).includes('hoy')
           ? 'day'
           : 'month';
-      const res = await aiTools.executeTool('get_income_summary', { period });
+      const [res, exp] = await Promise.all([
+        aiTools.executeTool('get_income_summary', { period }),
+        aiTools.executeTool('get_expense_summary', { period }),
+      ]);
+      const netCash = subtractMoney(res.cashReceived, exp.expensesPaid);
       const label = period === 'day' ? 'hoy' : period === 'week' ? 'esta semana' : 'este mes';
-      const msg = `En ${label} has recibido ${formatCRC(res.moneyReceived)} en caja, ventas realizadas por ${formatCRC(
+      const msg = `En ${label} has recibido ${formatCRC(res.cashReceived)} en caja, ventas realizadas por ${formatCRC(
         res.salesTotal
-      )} y flujo neto de caja de ${formatCRC(res.netCashFlow)}.`;
+      )} y flujo neto de caja de ${formatCRC(netCash)}.`;
       return { status: 'answered', intent, provider: 'voice_rules', spokenText: msg, displayText: msg, data: res };
     }
 
@@ -709,7 +713,7 @@ class VoiceService {
       payload: {
         fullName: cleanName,
         phone: phoneDigits,
-        notes: 'Creada vía asistente de voz Nury AI',
+        personalNotes: 'Creada vía asistente de voz Nury AI',
       },
     });
     const msg = `¿Confirmas registrar a la clienta ${cleanName} con el teléfono ${phoneDigits}?`;

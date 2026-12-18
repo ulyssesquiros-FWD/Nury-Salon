@@ -7,5 +7,8 @@ export default defineConfig({
     fileParallelism: false,
     testTimeout: 15000,
     hookTimeout: 15000,
+    env: {
+      AI_ENABLED: 'false',
+    },
   },
 });

@@ -29,6 +29,12 @@
 - **Lista blanca de solo lectura:** Nury AI nunca ejecuta SQL arbitrario ni mutaciones de base de datos; cualquier herramienta fuera de la lista blanca es rechazada con `403`.
 - **Retención controlada:** `ai_interactions` registra solo metadatos minimizados y respuestas acotadas.
 
+## 5.1 Seguridad y Privacidad del Canal de Voz (`Nury AI Voz`)
+- **Sin escucha continua:** `continuous = false`; el micrófono solo se activa por acción explícita de la administradora y se detiene al cerrar o cancelar.
+- **Sin almacenamiento de grabaciones:** `/api/v1/voice/transcribe` utiliza `multer.memoryStorage()` (límite 5 MB y lista blanca de formatos MIME de audio), con política `ephemeral_memory_only` sin escribir audios en disco.
+- **Autorización y anti-duplicación de acciones:** todas las rutas `/api/v1/voice/*` requieren JWT válido (`authenticate`) y `voiceLimiter` (`80 req / 15 min`); toda operación mutante (pagos, citas, clientas, gastos) prepara un `actionToken` temporal de un solo uso y solo se ejecuta tras confirmación explícita en `/api/v1/voice/confirm` (rechazando reintentos con `409 Conflict`).
+- **PWA segura offline:** `sw.js` excluye explícitamente `/api/*` y orígenes externos; el estado offline impide simular confirmaciones financieras.
+
 ## 6. Producción, Archivos y Auditoría de Dependencias
 - **Conexión MySQL en producción:** Soporte `DB_SSL=true` con verificación de certificado (`DB_SSL_REJECT_UNAUTHORIZED=true`).
 - **Cabeceras y red:** `helmet`, `cors` por origen autorizado exacto, `trust proxy`, rate limiting global (`300 req / 15 min`), específico en `/auth` y `/ai`, y límites de JSON (`2mb`).
