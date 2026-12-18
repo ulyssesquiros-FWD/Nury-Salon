@@ -14,6 +14,7 @@ const financeRoutes = require('./finance.routes');
 const aiRoutes = require('./ai.routes');
 const reminderRoutes = require('./reminder.routes');
 const notificationRoutes = require('./notification.routes');
+const voiceRoutes = require('./voice.routes');
 
 const router = Router();
 
@@ -32,5 +33,6 @@ router.use('/finance', financeRoutes);
 router.use('/ai', aiRoutes);
 router.use('/reminders', reminderRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/voice', voiceRoutes);
 
 module.exports = router;
