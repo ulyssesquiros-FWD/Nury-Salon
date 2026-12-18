@@ -1,0 +1,43 @@
+# Dependencias
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variables de entorno reales (NUNCA subir a GitHub)
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.local
+frontend/.env
+frontend/.env.local
+
+# Compilaciones y caché
+dist/
+build/
+coverage/
+frontend/dist/
+backend/dist/
+.vite/
+*.tsbuildinfo
+
+# Logs y archivos temporales
+*.log
+logs/
+tmp/
+.DS_Store
+Thumbs.db
+
+# Archivos subidos localmente (conservar .gitkeep)
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/receipts/
+backend/uploads/receipts/*
+!backend/uploads/receipts/.gitkeep
+backups/
+backups_verify_tmp/
+*.sql
+*.sql.gz
+*.enc

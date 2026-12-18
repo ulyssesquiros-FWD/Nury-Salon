@@ -1,0 +1,76 @@
+# Entorno de Staging aislado (base independiente, puertos propios y volúmenes dedicados)
+services:
+  mysql-staging:
+    image: mysql:8.0
+    container_name: nurys_salon_mysql_staging
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${STAGING_MYSQL_ROOT_PASSWORD:?Define STAGING_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${STAGING_DB_NAME:-nurys_salon_staging}
+      MYSQL_USER: ${STAGING_DB_USER:-nurys_staging_app}
+      MYSQL_PASSWORD: ${STAGING_DB_PASSWORD:?Define STAGING_DB_PASSWORD}
+      TZ: America/Costa_Rica
+    ports:
+      - "${STAGING_MYSQL_PORT:-3308}:3306"
+    volumes:
+      - nurys_staging_mysql_data:/var/lib/mysql
+    command:
+      - "--default-time-zone=-06:00"
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend-staging:
+    build:
+      context: ./backend
+    container_name: nurys_salon_backend_staging
+    restart: unless-stopped
+    depends_on:
+      mysql-staging:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      APP_TIMEZONE: America/Costa_Rica
+      TRUST_PROXY: "true"
+      DB_HOST: mysql-staging
+      DB_PORT: 3306
+      DB_NAME: ${STAGING_DB_NAME:-nurys_salon_staging}
+      DB_USER: ${STAGING_DB_USER:-nurys_staging_app}
+      DB_PASSWORD: ${STAGING_DB_PASSWORD:?Define STAGING_DB_PASSWORD}
+      DB_SSL: "false"
+      JWT_SECRET: ${STAGING_JWT_SECRET:?Define STAGING_JWT_SECRET}
+      JWT_EXPIRES_IN: 12h
+      CORS_ORIGIN: ${STAGING_CORS_ORIGIN:-http://localhost:8080}
+      UPLOADS_DIR: /app/uploads
+      SCHEDULER_ENABLED: "true"
+      DEEPSEEK_API_KEY: ${STAGING_DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: https://api.deepseek.com
+      DEEPSEEK_MODEL: deepseek-flash
+      AI_ENABLED: "true"
+    ports:
+      - "${STAGING_API_PORT:-4100}:4000"
+    volumes:
+      - nurys_staging_uploads:/app/uploads
+
+  frontend-staging:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${STAGING_VITE_API_BASE_URL:-http://localhost:4100/api/v1}
+    container_name: nurys_salon_frontend_staging
+    restart: unless-stopped
+    depends_on:
+      - backend-staging
+    ports:
+      - "${STAGING_WEB_PORT:-8080}:80"
+
+volumes:
+  nurys_staging_mysql_data:
+    name: nurys_salon_staging_mysql_data
+  nurys_staging_uploads:
+    name: nurys_salon_staging_uploads
