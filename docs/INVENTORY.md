@@ -1,11 +1,12 @@
-# INVENTORY.md — Inventario del Sistema (Fases 1 a 5)
+# INVENTORY.md — Inventario del Sistema (Fases 1 a 6 + Voz, Identidad, PWA y GitHub)
 
-## 1. Infraestructura y Producción
+## 1. Infraestructura, Respaldos, PWA y CI/CD
 - `docker-compose.yml`: Servicio `mysql:8.0` (`nurys_salon_mysql`), puerto `3307:3306`, volumen `nurys_salon_mysql_data`, healthcheck.
 - `docker-compose.staging.yml` y `.env.staging.example`: Entorno aislado de staging (MySQL `3308`, Backend `4100`, Frontend Nginx `8080`, volúmenes dedicados).
-- `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`: Empaquetado multi-stage de producción.
-- `scripts/backup-mysql.ps1`, `scripts/restore-mysql.ps1`, `scripts/backup-mysql.sh`, `scripts/restore-mysql.sh`: Respaldo y restauración verificada (BD + comprobantes).
-- `docker/mysql/init/01-init.sql`: Creación automática de `nurys_salon_test` y permisos para `nurys_app`.
+- `backend/railway.json` y `frontend/railway.json`: Manifiestos de despliegue Railway con healthchecks `/api/v1/health` y `/`.
+- `.github/workflows/ci.yml`: Pipeline CI (guardia de secretos/archivos prohibidos, migraciones y 42 pruebas backend sobre MySQL 8, build frontend y auditoría npm).
+- `scripts/backup-crypto.js`, `scripts/backup-mysql.{ps1,sh}`, `scripts/restore-mysql.{ps1,sh}`, `scripts/r2-sync.sh`: Respaldo y restauración con cifrado autenticado **AES-256-GCM**, validación SHA-256 y sincronización R2/S3 (retención 14 días).
+- `frontend/public/manifest.json`, `frontend/public/sw.js`, `frontend/public/favicon.png`, `frontend/public/icons/icon-{192,512}.png` y `frontend/src/assets/brand/*`: Identidad oficial **Black, Ivory & Red Beauty** y soporte PWA.
 
 ## 2. Entidades de Base de Datos (18 tablas)
 1. `users` — Cuentas de acceso (`admin`, `staff`).
@@ -47,11 +48,12 @@
 - `GET/POST/PUT/DELETE /api/v1/expenses`, `GET /api/v1/expenses/:id`, `PATCH /api/v1/expenses/:id/pay`, `POST/GET /api/v1/expenses/:id/receipt`
 - `GET /api/v1/finance/overview`, `GET /api/v1/finance/reports`, `GET /api/v1/finance/export/excel`, `GET /api/v1/finance/export/pdf`
 
-### Inteligencia Artificial — Nury AI (Fase 4)
+### Inteligencia Artificial y Voz Bidireccional — Nury AI (Fase 4 + Voz)
 - `GET /api/v1/ai/daily-summary` (admite `?refresh=true`, caché por firma de contexto)
 - `GET /api/v1/ai/tomorrow-summary`
 - `POST /api/v1/ai/chat`
 - `GET /api/v1/ai/history`
+- `GET /api/v1/voice/capabilities`, `POST /api/v1/voice/transcribe` (en memoria, máx. 5 MB), `POST /api/v1/voice/interpret`, `POST /api/v1/voice/confirm`, `POST /api/v1/voice/cancel`
 
 ### Automatizaciones y Notificaciones (Fase 5)
 - `GET /api/v1/reminders/pending-followup`, `GET /api/v1/reminders`, `GET /api/v1/reminders/transaction/:transactionId/history`
@@ -63,4 +65,4 @@
 - `DashboardPage` (bienvenida asíncrona de Nury AI, seguimiento rápido y datos reales), `ClientsPage`, `ServicesPage`, `AgendaPage`, `TransactionsPage`.
 - `PendingPaymentsPage` (5 acciones: *Sí, ya pagó*, *No ha pagado*, *Registrar abono*, *Posponer*, *Ver historial* y mensaje sugerido).
 - `NotificationsPage` (Centro de notificaciones paginado con filtros y badge en navegación).
-- `ExpensesPage`, `FinancePage` y `NuryAiPage`.
+- `ExpensesPage`, `FinancePage` y `NuryAiPage` (incluye `VoiceAssistant` embebido y modal global desde navegación móvil/escritorio, `useVoiceAssistant`, `speechRecognition.provider` y `tts.provider`).

@@ -3,7 +3,7 @@ const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const env = require('../config/env');
 const { authenticate } = require('../middleware/auth.middleware');
-const { validateBody } = require('../middleware/validate.middleware');
+const { validate } = require('../middleware/validate.middleware');
 const {
   interpretVoiceSchema,
   confirmVoiceActionSchema,
@@ -45,8 +45,8 @@ router.use(voiceLimiter);
 
 router.get('/capabilities', getCapabilities);
 router.post('/transcribe', audioUpload.single('audio'), transcribeAudio);
-router.post('/interpret', validateBody(interpretVoiceSchema), interpretVoice);
-router.post('/confirm', validateBody(confirmVoiceActionSchema), confirmVoiceAction);
-router.post('/cancel', validateBody(cancelVoiceActionSchema), cancelVoiceAction);
+router.post('/interpret', validate(interpretVoiceSchema), interpretVoice);
+router.post('/confirm', validate(confirmVoiceActionSchema), confirmVoiceAction);
+router.post('/cancel', validate(cancelVoiceActionSchema), cancelVoiceAction);
 
 module.exports = router;
