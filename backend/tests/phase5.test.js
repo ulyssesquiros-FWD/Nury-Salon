@@ -5,6 +5,7 @@ import app from '../src/app';
 import models, { sequelize } from '../src/models';
 import { runAutomationCycle } from '../src/services/automation/reminder-engine.service';
 import { WhatsAppBusinessProvider } from '../src/services/messaging/whatsapp.provider';
+import { getCostaRicaDateString, addDaysToDateString } from '../src/utils/date';
 
 const TABLES_TO_CLEAN = [
   'job_executions',
@@ -228,19 +229,25 @@ describe('Fase 5 — Automatizaciones, Recordatorios y Centro de Notificaciones'
   });
 
   it('recupera recordatorios atrasados tras reinicio simulado y respeta posposición sin duplicar', async () => {
-    // Servicio creado el 2026-12-10; el backend estuvo apagado y arranca el 2026-12-13 (Día 3)
+    // Fechas controladas relativas a "hoy" en America/Costa_Rica para evitar fallos por calendario
+    const today = getCostaRicaDateString();
+    const serviceDate = addDaysToDateString(today, -3);
+    const postponedDate = addDaysToDateString(today, 7);
+    const beforePostponedDate = addDaysToDateString(today, 4);
+
+    // Servicio creado hace 3 días; el backend estuvo apagado y arranca hoy (Día 3)
     const txRes = await request(app)
       .post('/api/v1/transactions')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
         clientId: secondClientId,
-        serviceDate: '2026-12-10',
+        serviceDate,
         items: [{ serviceId, quantity: 1, unitPrice: 24000 }],
       });
     txPostponeId = txRes.body.transaction.id;
 
     const recovered = await runAutomationCycle({
-      now: crDate('2026-12-13'),
+      now: crDate(today),
       trigger: 'startup_recovery',
     });
     expect(recovered.remindersCreated).toBe(1);
@@ -250,24 +257,24 @@ describe('Fase 5 — Automatizaciones, Recordatorios y Centro de Notificaciones'
     });
     expect(rem.triggerDayOffset).toBe(3);
 
-    // Posponer para el 2026-12-20
+    // Posponer para +7 días desde hoy (siempre fecha futura válida)
     const postponeRes = await request(app)
       .post(`/api/v1/reminders/${rem.id}/postpone`)
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ nextFollowupDate: '2026-12-20', notes: 'Paga la quincena' });
+      .send({ nextFollowupDate: postponedDate, notes: 'Paga la quincena' });
     expect(postponeRes.status).toBe(200);
     expect(postponeRes.body.reminder.status).toBe('postponed');
 
-    // Antes del 2026-12-20 (ej. 2026-12-17) no debe generar notificación nueva
+    // Antes de la fecha pospuesta (+4 días) no debe generar notificación nueva
     const beforePostponed = await runAutomationCycle({
-      now: crDate('2026-12-17'),
+      now: crDate(beforePostponedDate),
       trigger: 'test_before_postponed',
     });
     expect(beforePostponed.remindersCreated).toBe(0);
 
-    // Al llegar el 2026-12-20 se reactiva la notificación pospuesta
+    // Al llegar la fecha pospuesta (+7 días) se reactiva la notificación pospuesta
     const onPostponedDate = await runAutomationCycle({
-      now: crDate('2026-12-20'),
+      now: crDate(postponedDate),
       trigger: 'test_on_postponed',
     });
     expect(onPostponedDate.notificationsCreated).toBeGreaterThanOrEqual(1);
