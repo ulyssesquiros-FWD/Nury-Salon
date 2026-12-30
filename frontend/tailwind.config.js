@@ -14,11 +14,11 @@ export default {
         crimson: {
           50: '#FDF2F3',
           100: '#F8E3E5',
-          400: '#C43844',
+          400: '#C9404C',
           500: '#A92732',
           600: '#791C26',
         },
-        // Tokens semánticos remapeados para uniformidad total en las 14 pantallas
+        // Tokens semánticos remapeados estrictamente a la paleta oficial
         beige: '#F5F1EC',
         nude: '#E8E2DC',
         espresso: '#101010',
@@ -26,7 +26,7 @@ export default {
         dustyrose: {
           50: '#FDF2F3',
           100: '#F8E3E5',
-          400: '#C43844',
+          400: '#C9404C',
           500: '#A92732',
           600: '#791C26',
         },
@@ -42,8 +42,10 @@ export default {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        soft: '0 8px 28px -10px rgba(8, 8, 8, 0.12)',
-        brand: '0 12px 32px -12px rgba(169, 39, 50, 0.35)',
+        card: '0 1px 2px rgba(16, 16, 16, 0.04), 0 8px 24px -12px rgba(16, 16, 16, 0.08)',
+        soft: '0 2px 6px rgba(16, 16, 16, 0.04), 0 10px 28px -12px rgba(16, 16, 16, 0.1)',
+        brand: '0 8px 22px -8px rgba(169, 39, 50, 0.42)',
+        drawer: '16px 0 40px -12px rgba(8, 8, 8, 0.45)',
       },
     },
   },

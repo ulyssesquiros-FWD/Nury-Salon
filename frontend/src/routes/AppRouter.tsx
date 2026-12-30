@@ -18,10 +18,33 @@ import { NuryAiPage } from '../pages/NuryAiPage';
 import { NotificationsPage } from '../pages/NotificationsPage';
 
 export function AppRouter() {
-  const { user, settings, hasAdmin, loading } = useAuth();
+  const { user, settings, hasAdmin, loading, connectionError, refreshSession } = useAuth();
 
-  if (loading || hasAdmin === null) {
+  if (loading) {
     return <LoadingScreen />;
+  }
+
+  if (connectionError || hasAdmin === null) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ivory px-4 py-8">
+        <div className="w-full max-w-md rounded-3xl border border-stonegray bg-warmwhite p-7 text-center shadow-soft">
+          <h1 className="font-serif-brand mb-2 text-xl font-semibold text-charcoal">
+            No pudimos conectar con el salón
+          </h1>
+          <p className="mb-5 text-sm leading-relaxed text-mutedgray">
+            {connectionError ||
+              "El servidor de Nury's Salon no responde en este momento. Verifica que MySQL y el backend estén encendidos."}
+          </p>
+          <button
+            type="button"
+            onClick={() => void refreshSession()}
+            className="w-full rounded-xl bg-crimson-500 px-4 py-3 text-sm font-semibold text-white shadow-brand transition hover:bg-crimson-600"
+          >
+            Reintentar conexión
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (!hasAdmin) {

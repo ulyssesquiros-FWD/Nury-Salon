@@ -142,11 +142,28 @@ export function ExpensesPage() {
   }, []);
 
   useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab === 'suppliers') {
+      setActiveTab('suppliers');
+    } else if (!tab) {
+      setActiveTab('expenses');
+    }
+
     if (searchParams.get('new') === '1') {
+      setActiveTab('expenses');
       openNewExpense();
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams, openNewExpense]);
+
+  const handleTabChange = (nextTab: 'expenses' | 'suppliers') => {
+    setActiveTab(nextTab);
+    if (nextTab === 'suppliers') {
+      setSearchParams({ tab: 'suppliers' }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  };
 
   const openEditExpense = (exp: ExpenseRecord) => {
     setEditingExpense(exp);
@@ -395,11 +412,11 @@ export function ExpensesPage() {
       <div className="inline-flex rounded-2xl border border-nude bg-warmwhite p-1 shadow-soft">
         <button
           type="button"
-          onClick={() => setActiveTab('expenses')}
+          onClick={() => handleTabChange('expenses')}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             activeTab === 'expenses'
-              ? 'bg-dustyrose-500 text-white'
-              : 'text-taupe hover:text-espresso'
+              ? 'bg-charcoal text-white'
+              : 'text-mutedgray hover:text-charcoal'
           }`}
         >
           <ShoppingBag className="h-4 w-4" />
@@ -407,11 +424,11 @@ export function ExpensesPage() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('suppliers')}
+          onClick={() => handleTabChange('suppliers')}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             activeTab === 'suppliers'
-              ? 'bg-dustyrose-500 text-white'
-              : 'text-taupe hover:text-espresso'
+              ? 'bg-charcoal text-white'
+              : 'text-mutedgray hover:text-charcoal'
           }`}
         >
           <Truck className="h-4 w-4" />

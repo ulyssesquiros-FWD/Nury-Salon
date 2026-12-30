@@ -37,6 +37,7 @@ interface AuthContextValue {
   settings: BusinessSettings | null;
   hasAdmin: boolean | null;
   loading: boolean;
+  connectionError: string | null;
   refreshSession: () => Promise<void>;
   registerInitialAdmin: (payload: {
     fullName: string;
@@ -55,9 +56,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
   const [hasAdmin, setHasAdmin] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
 
   const refreshSession = useCallback(async () => {
     setLoading(true);
+    setConnectionError(null);
     try {
       const statusRes = await api.get('/auth/setup-status');
       setHasAdmin(Boolean(statusRes.data.hasAdmin));
@@ -77,6 +80,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null);
         setSettings(null);
       }
+    } catch {
+      setConnectionError(
+        'No se pudo conectar con el servidor de Nury\'s Salon. Verifica que la base de datos y el backend estén iniciados e intenta de nuevo.'
+      );
     } finally {
       setLoading(false);
     }
@@ -126,6 +133,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         settings,
         hasAdmin,
         loading,
+        connectionError,
         refreshSession,
         registerInitialAdmin,
         login,
